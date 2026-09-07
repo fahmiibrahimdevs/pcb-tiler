@@ -82,7 +82,7 @@ class PCBProcessor:
         }
 
     @staticmethod
-    def render_pcb_image(pdf_bytes: bytes, page_num: int = 1, crop_content: bool = True) -> tuple:
+    def render_pcb_image(pdf_bytes: bytes, page_num: int = 1, crop_content: bool = True, reverse_layout: bool = False) -> tuple:
         doc = fitz.open(stream=pdf_bytes, filetype="pdf")
         if page_num < 1 or page_num > len(doc):
             page_num = 1
@@ -108,6 +108,9 @@ class PCBProcessor:
 
         img_gray = img.convert("L")
         img_bw = img_gray.point(lambda p: 0 if p < 220 else 255, mode="1")
+
+        if reverse_layout:
+            img_bw = ImageOps.mirror(img_bw)
 
         doc.close()
         return img_bw, round(w_mm, 2), round(h_mm, 2)

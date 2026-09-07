@@ -248,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             width_mm: pageInfo.detected_width_mm,
                             height_mm: pageInfo.detected_height_mm,
                             copies: 1, // Default 1 copy per design
+                            reverse_layout: false, // Default normal (un-mirrored)
                             preview_b64: pageInfo.preview_b64
                         });
                     });
@@ -294,9 +295,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         loadedItems.forEach((item, index) => {
             const cardEl = document.createElement('div');
-            cardEl.className = 'item-card';
+            cardEl.className = `item-card ${item.reverse_layout ? 'item-card-mirrored' : ''}`;
             cardEl.innerHTML = `
-                <img src="${item.preview_b64}" class="item-thumb" alt="PCB">
+                <div class="item-thumb-wrapper">
+                    <img src="${item.preview_b64}" class="item-thumb ${item.reverse_layout ? 'mirrored' : ''}" alt="PCB">
+                    ${item.reverse_layout ? '<span class="thumb-mirror-tag">MIRROR</span>' : ''}
+                </div>
                 <div class="item-details">
                     <div class="item-title flex-between">
                         <span>${item.filename} (Hal. ${item.page_num})</span>
@@ -320,6 +324,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button class="btn-autofill" data-index="${index}">
                             ⚡ Auto-Max
                         </button>
+                    </div>
+
+                    <div class="item-reverse-row">
+                        <label class="checkbox-label checkbox-reverse" for="chkReverse_${index}">
+                            <input type="checkbox" id="chkReverse_${index}" class="chk-item-reverse" data-index="${index}" ${item.reverse_layout ? 'checked' : ''}>
+                            <span class="chk-custom"></span>
+                            <span class="reverse-label-text">
+                                🔄 Reverse Layout (Mirror X)
+                            </span>
+                        </label>
                     </div>
                 </div>
             `;
@@ -362,6 +376,17 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', (e) => {
                 const idx = parseInt(e.target.dataset.index);
                 calculateAutoFill(idx);
+            });
+        });
+
+        // Reverse Layout (Mirror X) Checkbox Listener
+        document.querySelectorAll('.chk-item-reverse').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+                const idx = parseInt(e.target.dataset.index);
+                loadedItems[idx].reverse_layout = e.target.checked;
+                renderItemsList();
+                renderSlotsList();
+                updateLiveA4Preview();
             });
         });
 
@@ -446,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             item: itemA,
                             is_pair_start: (itemB !== null),
                             is_pair_end: false,
-                            label: `${itemA.filename} (Hal. ${itemA.page_num})`
+                            label: `${itemA.filename} (Hal. ${itemA.page_num})${itemA.reverse_layout ? ' [MIRROR]' : ''}`
                         });
                     }
 
@@ -455,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             item: itemB,
                             is_pair_start: false,
                             is_pair_end: true,
-                            label: `${itemB.filename} (Hal. ${itemB.page_num})`
+                            label: `${itemB.filename} (Hal. ${itemB.page_num})${itemB.reverse_layout ? ' [MIRROR]' : ''}`
                         });
                     }
                 }
@@ -467,7 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         item: item,
                         is_pair_start: false,
                         is_pair_end: false,
-                        label: `${item.filename} (Hal. ${item.page_num})`
+                        label: `${item.filename} (Hal. ${item.page_num})${item.reverse_layout ? ' [MIRROR]' : ''}`
                     });
                 }
             });
@@ -684,7 +709,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     itemEl.className = 'a4-pcb-item';
                     const imgEl = document.createElement('img');
                     imgEl.src = item.preview_b64;
+                    if (item.reverse_layout) {
+                        imgEl.classList.add('pcb-mirrored');
+                    }
                     itemEl.appendChild(imgEl);
+                    if (item.reverse_layout) {
+                        const mirrorBadge = document.createElement('span');
+                        mirrorBadge.className = 'pcb-preview-mirror-badge';
+                        mirrorBadge.textContent = 'MIRROR';
+                        itemEl.appendChild(mirrorBadge);
+                    }
                     totalActivePrinted++;
                 } else {
                     itemEl.className = 'a4-pcb-item slot-hidden';
@@ -748,7 +782,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 page_num: item.page_num,
                 width_mm: item.width_mm,
                 height_mm: item.height_mm,
-                copies: item.copies
+                copies: item.copies,
+                reverse_layout: Boolean(item.reverse_layout)
             }))
         };
 

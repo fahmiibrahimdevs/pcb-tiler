@@ -99,6 +99,7 @@ def generate_endpoint():
             override_h = float(item.get('height_mm', 0))
             copies = int(item.get('copies', 1))
             crop_content = bool(item.get('crop_content', True))
+            reverse_layout = bool(item.get('reverse_layout', False) or item.get('is_mirrored', False))
 
             if file_id not in UPLOAD_CACHE:
                 return jsonify({'error': f'File session {file_id} tidak ditemukan. Silakan upload ulang file.'}), 400
@@ -107,7 +108,8 @@ def generate_endpoint():
             pil_img, detected_w, detected_h = PCBProcessor.render_pcb_image(
                 pdf_bytes=pdf_bytes,
                 page_num=page_num,
-                crop_content=crop_content
+                crop_content=crop_content,
+                reverse_layout=reverse_layout
             )
 
             final_w = override_w if override_w > 0 else detected_w

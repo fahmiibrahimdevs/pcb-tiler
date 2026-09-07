@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- PCB Board Gradient -->
+    <linearGradient id="pcbBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#041b24" />
+      <stop offset="100%" stop-color="#020d14" />
+    </linearGradient>
+    
+    <!-- Neon Conductive Copper Traces -->
+    <linearGradient id="copperTrace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+
+    <!-- Central Microchip Gradient -->
+    <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+
+    <filter id="pcbGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#06b6d4" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- PCB Board Substrate -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#pcbBg)" stroke="#0e7490" stroke-width="1.8" />
+
+  <!-- Corner Mounting Holes with Gold/Cyan Pads -->
+  <circle cx="8" cy="8" r="2.5" fill="#020d14" stroke="#22d3ee" stroke-width="1" />
+  <circle cx="56" cy="8" r="2.5" fill="#020d14" stroke="#22d3ee" stroke-width="1" />
+  <circle cx="8" cy="56" r="2.5" fill="#020d14" stroke="#22d3ee" stroke-width="1" />
+  <circle cx="56" cy="56" r="2.5" fill="#020d14" stroke="#22d3ee" stroke-width="1" />
+
+  <!-- PCB Copper Traces (Conductive Layout Tracks) -->
+  <g stroke="url(#copperTrace)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Top Left Trace -->
+    <path d="M12 18 L20 18 L24 22" />
+    <path d="M18 10 L18 14 L24 20" />
+    <!-- Top Right Trace -->
+    <path d="M52 18 L44 18 L40 22" />
+    <path d="M46 10 L46 14 L40 20" />
+    <!-- Bottom Left Trace -->
+    <path d="M12 46 L20 46 L24 42" />
+    <path d="M18 54 L18 50 L24 44" />
+    <!-- Bottom Right Trace -->
+    <path d="M52 46 L44 46 L40 42" />
+    <path d="M46 54 L46 50 L40 44" />
+    <!-- Horizontal Side Traces -->
+    <path d="M7 32 L20 32" />
+    <path d="M57 32 L44 32" />
+    <!-- Vertical Top & Bottom Traces -->
+    <path d="M32 7 L32 20" />
+    <path d="M32 57 L32 44" />
+  </g>
+
+  <!-- Solder Pads / Vias (Dots at trace ends) -->
+  <g fill="#38bdf8" stroke="#041b24" stroke-width="0.8">
+    <circle cx="12" cy="18" r="2.2" />
+    <circle cx="18" cy="10" r="2.2" />
+    <circle cx="52" cy="18" r="2.2" />
+    <circle cx="46" cy="10" r="2.2" />
+    <circle cx="12" cy="46" r="2.2" />
+    <circle cx="18" cy="54" r="2.2" />
+    <circle cx="52" cy="46" r="2.2" />
+    <circle cx="46" cy="54" r="2.2" />
+    <circle cx="7" cy="32" r="2.2" />
+    <circle cx="57" cy="32" r="2.2" />
+    <circle cx="32" cy="7" r="2.2" />
+    <circle cx="32" cy="57" r="2.2" />
+  </g>
+
+  <!-- Central Integrated Circuit (IC / MCU Package) -->
+  <rect x="20" y="20" width="24" height="24" rx="4" fill="url(#chipGrad)" stroke="#38bdf8" stroke-width="1.8" filter="url(#pcbGlow)" />
+
+  <!-- IC Orientation Dot (Pin 1 Indicator) -->
+  <circle cx="24" cy="24" r="1.5" fill="#22d3ee" />
+
+  <!-- IC Internal Core Grid / Die Graphic -->
+  <path d="M26 32 L38 32 M32 26 L32 38" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" />
+  <rect x="29" y="29" width="6" height="6" fill="#06b6d4" rx="1" />
+</svg>

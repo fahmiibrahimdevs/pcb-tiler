@@ -9,6 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="alternate icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -27,7 +30,7 @@
                 <div class="brand-icon-wrapper">
                     <div class="brand-icon-glow"></div>
                     <div class="brand-icon">
-                        <span>⚡</span>
+                        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="PCB Icon" class="brand-pcb-img">
                     </div>
                 </div>
                 <div class="brand-text">

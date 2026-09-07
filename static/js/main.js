@@ -177,14 +177,14 @@ document.addEventListener('DOMContentLoaded', () => {
     ['dragenter', 'dragover'].forEach(name => {
         dropzone.addEventListener(name, (e) => {
             e.preventDefault(); e.stopPropagation();
-            dropzone.style.borderColor = '#7dd3fc';
+            dropzone.style.borderColor = 'var(--accent-cyan-light)';
         });
     });
 
     ['dragleave', 'drop'].forEach(name => {
         dropzone.addEventListener(name, (e) => {
             e.preventDefault(); e.stopPropagation();
-            dropzone.style.borderColor = 'var(--accent-blue)';
+            dropzone.style.borderColor = 'rgba(6, 182, 212, 0.35)';
         });
     });
 
@@ -218,9 +218,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     title: 'Format Tidak Sesuai',
                     text: 'Silakan pilih file berformat PDF.',
                     icon: 'warning',
-                    background: '#1e293b',
+                    background: '#0b0f19',
                     color: '#f8fafc',
-                    confirmButtonColor: '#38bdf8'
+                    confirmButtonColor: '#06b6d4'
                 });
             } else {
                 alert('Silakan pilih file berformat PDF.');
@@ -262,9 +262,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: 'Error PDF',
                         text: data.error,
                         icon: 'error',
-                        background: '#1e293b',
+                        background: '#0b0f19',
                         color: '#f8fafc',
-                        confirmButtonColor: '#ef4444'
+                        confirmButtonColor: '#f43f5e'
                     });
                 } else {
                     alert(`Error: ${data.error}`);
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="item-details">
                     <div class="item-title flex-between">
                         <span>${item.filename} (Hal. ${item.page_num})</span>
-                        <button class="btn-delete-item" data-index="${index}" style="background: none; border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; padding: 2px 6px; border-radius: 4px; font-size: 10px; cursor: pointer; transition: all 0.2s;" title="Hapus Desain ini">🗑️ Hapus</button>
+                        <button class="btn-delete-item" data-index="${index}" title="Hapus Desain ini">🗑️ Hapus</button>
                     </div>
                     
                     <div class="item-dim-inputs">
@@ -314,11 +314,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div class="item-controls-row">
                         <div>
-                            <span style="font-size: 11px; color: var(--text-muted);">Kopi:</span>
+                            <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Kopi:</span>
                             <input type="number" class="input-num-sm input-copies" data-index="${index}" value="${item.copies}" min="1" max="50">
                         </div>
-                        <button class="btn-autofill" data-index="${index}" style="margin-left: auto; background: none; border: 1px solid var(--border-color); color: var(--accent-blue); padding: 2px 6px; border-radius: 4px; font-size: 10px; cursor: pointer;">
-                            Auto-Max
+                        <button class="btn-autofill" data-index="${index}">
+                            ⚡ Auto-Max
                         </button>
                     </div>
                 </div>
@@ -377,11 +377,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         html: `Apakah Anda yakin ingin menghapus <strong>"${itemToDelete.filename}"</strong> (Hal. ${itemToDelete.page_num})?`,
                         icon: 'warning',
                         showCancelButton: true,
-                        confirmButtonColor: '#ef4444',
-                        cancelButtonColor: '#334155',
+                        confirmButtonColor: '#f43f5e',
+                        cancelButtonColor: '#1e293b',
                         confirmButtonText: 'Ya, Hapus!',
                         cancelButtonText: 'Batal',
-                        background: '#1e293b',
+                        background: '#0b0f19',
                         color: '#f8fafc'
                     }).then((result) => {
                         if (result.isConfirmed) {
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 icon: 'success',
                                 timer: 1400,
                                 showConfirmButton: false,
-                                background: '#1e293b',
+                                background: '#0b0f19',
                                 color: '#f8fafc'
                             });
                         }

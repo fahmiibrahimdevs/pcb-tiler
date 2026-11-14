@@ -87,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnTabTest.classList.remove('active');
         modeFinalView.classList.remove('hidden');
         modeTestView.classList.add('hidden');
+        showCutLinesCheck.checked = true;
         updateLiveA4Preview();
     });
 
@@ -96,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnTabFinal.classList.remove('active');
         modeTestView.classList.remove('hidden');
         modeFinalView.classList.add('hidden');
+        showCutLinesCheck.checked = false;
         renderSlotsList();
         updateLiveA4Preview();
     });
@@ -276,7 +278,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Render Loaded PCB Items in Sidebar (Mode FINAL) with Delete Button
+    let draggedItemIndex = null;
+
+    // Render Loaded PCB Items in Sidebar (Mode FINAL) with Delete Button and Drag & Drop Reordering
     function renderItemsList() {
         if (loadedItems.length === 0) {
             itemsCard.classList.add('hidden');
@@ -296,7 +300,20 @@ document.addEventListener('DOMContentLoaded', () => {
         loadedItems.forEach((item, index) => {
             const cardEl = document.createElement('div');
             cardEl.className = `item-card ${item.reverse_layout ? 'item-card-mirrored' : ''}`;
+            cardEl.dataset.index = index;
+            cardEl.setAttribute('draggable', 'true');
             cardEl.innerHTML = `
+                <div class="item-drag-handle" title="Tarik & lepas untuk mengatur urutan desain">
+                    <svg class="drag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="6" r="1.5" fill="currentColor"></circle>
+                        <circle cx="15" cy="6" r="1.5" fill="currentColor"></circle>
+                        <circle cx="9" cy="12" r="1.5" fill="currentColor"></circle>
+                        <circle cx="15" cy="12" r="1.5" fill="currentColor"></circle>
+                        <circle cx="9" cy="18" r="1.5" fill="currentColor"></circle>
+                        <circle cx="15" cy="18" r="1.5" fill="currentColor"></circle>
+                    </svg>
+                    <span class="item-order-badge">#${index + 1}</span>
+                </div>
                 <div class="item-thumb-wrapper">
                     <img src="${item.preview_b64}" class="item-thumb ${item.reverse_layout ? 'mirrored' : ''}" alt="PCB">
                     ${item.reverse_layout ? '<span class="thumb-mirror-tag">MIRROR</span>' : ''}
@@ -337,6 +354,85 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
             `;
+
+            // HTML5 Drag & Drop Reordering Event Handlers
+            cardEl.addEventListener('dragstart', (e) => {
+                if (e.target.closest('input, button, label, select')) {
+                    e.preventDefault();
+                    return;
+                }
+                draggedItemIndex = index;
+                cardEl.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', index.toString());
+            });
+
+            cardEl.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                const rect = cardEl.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                if (e.clientY < midY) {
+                    cardEl.classList.add('drag-over-top');
+                    cardEl.classList.remove('drag-over-bottom');
+                } else {
+                    cardEl.classList.add('drag-over-bottom');
+                    cardEl.classList.remove('drag-over-top');
+                }
+            });
+
+            cardEl.addEventListener('dragleave', () => {
+                cardEl.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+
+            cardEl.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                cardEl.classList.remove('drag-over-top', 'drag-over-bottom');
+
+                if (draggedItemIndex === null || draggedItemIndex === undefined) return;
+                if (draggedItemIndex === index) return;
+
+                const rect = cardEl.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                const dropBefore = e.clientY < midY;
+
+                const itemToMove = loadedItems[draggedItemIndex];
+                if (!itemToMove) return;
+
+                loadedItems.splice(draggedItemIndex, 1);
+
+                let targetIndex = index;
+                let newIndex = dropBefore ? targetIndex : targetIndex + 1;
+                if (draggedItemIndex < targetIndex && dropBefore) {
+                    newIndex = targetIndex - 1;
+                } else if (draggedItemIndex < targetIndex && !dropBefore) {
+                    newIndex = targetIndex;
+                }
+                newIndex = Math.max(0, Math.min(newIndex, loadedItems.length));
+
+                loadedItems.splice(newIndex, 0, itemToMove);
+                draggedItemIndex = null;
+
+                renderItemsList();
+                renderSlotsList();
+                updateLiveA4Preview();
+            });
+
+            cardEl.addEventListener('dragend', () => {
+                draggedItemIndex = null;
+                document.querySelectorAll('.item-card').forEach(c => {
+                    c.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
+                });
+            });
+
+            // Prevent drag from input/button/label click
+            cardEl.querySelectorAll('input, button, label').forEach(el => {
+                el.setAttribute('draggable', 'false');
+                el.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                });
+            });
 
             itemsContainer.appendChild(cardEl);
         });

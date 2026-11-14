@@ -483,11 +483,24 @@ body {
 }
 
 /* PCB Items List */
+.items-reorder-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    padding: 7px 12px;
+    background: rgba(6, 182, 212, 0.05);
+    border: 1px dashed rgba(6, 182, 212, 0.25);
+    border-radius: 8px;
+}
+
 .items-list {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-height: 420px;
+    max-height: 440px;
     overflow-y: auto;
     padding-right: 4px;
 }
@@ -498,10 +511,12 @@ body {
     border-radius: var(--radius-md);
     padding: 12px;
     display: grid;
-    grid-template-columns: 78px 1fr;
-    gap: 12px;
+    grid-template-columns: 28px 78px 1fr;
+    gap: 10px;
     position: relative;
-    transition: all 0.25s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+    align-items: center;
+    user-select: none;
 }
 
 .item-card:hover {
@@ -511,6 +526,70 @@ body {
 .item-card.item-card-mirrored {
     border-color: rgba(6, 182, 212, 0.45);
     background: rgba(6, 182, 212, 0.05);
+}
+
+.item-card.is-dragging {
+    opacity: 0.35;
+    border: 1px dashed var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.08);
+    cursor: grabbing;
+}
+
+.item-card.drag-over-top {
+    border-top: 2px solid var(--accent-cyan) !important;
+    box-shadow: 0 -4px 14px rgba(6, 182, 212, 0.4);
+}
+
+.item-card.drag-over-bottom {
+    border-bottom: 2px solid var(--accent-cyan) !important;
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
+}
+
+.item-drag-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: grab;
+    color: var(--text-muted);
+    padding: 6px 0;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    user-select: none;
+    height: 100%;
+}
+
+.item-drag-handle:hover {
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.08);
+}
+
+.item-drag-handle:active {
+    cursor: grabbing;
+}
+
+.drag-icon {
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.item-drag-handle:hover .drag-icon {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.item-order-badge {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: 4px;
+    padding: 1px 4px;
+    line-height: 1.1;
+    letter-spacing: 0.3px;
 }
 
 .item-thumb-wrapper {
@@ -558,6 +637,7 @@ body {
     flex-direction: column;
     justify-content: space-between;
     gap: 6px;
+    user-select: text;
 }
 
 .item-title {

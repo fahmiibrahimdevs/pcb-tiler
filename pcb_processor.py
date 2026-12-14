@@ -356,6 +356,7 @@ class PCBProcessor:
         crop_box=None,
         snap_to_content: bool = True,
         reverse_layout: bool = False,
+        mirror_y: bool = False,
         invert_colors: bool = False,
         trace_bold_px: int = 0,
         rotation: int = 0,
@@ -392,6 +393,9 @@ class PCBProcessor:
 
         if reverse_layout:
             img_bw = ImageOps.mirror(img_bw)
+
+        if mirror_y:
+            img_bw = ImageOps.flip(img_bw)
 
         img_bw = _apply_trace_boldness(img_bw, trace_bold_px)
 

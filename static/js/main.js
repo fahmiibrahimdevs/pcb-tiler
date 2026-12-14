@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const itemsCard = document.getElementById('itemsCard');
     const itemsContainer = document.getElementById('itemsContainer');
+    const btnAutoPairItems = document.getElementById('btnAutoPairItems');
     const btnClearAllItems = document.getElementById('btnClearAllItems');
     const settingsCard = document.getElementById('settingsCard');
 
@@ -272,13 +273,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Transform base_preview_b64 via offscreen canvas (canonical: 1) rotate CW, 2) mirror X, 3) invert)
+    // Transform base_preview_b64 via offscreen canvas (canonical: 1) rotate CW, 2) mirror X, 3) mirror Y, 4) invert)
     function refreshItemPreviewImage(item) {
         const rot = ((item.rotation || 0) % 360 + 360) % 360;
         const mirror = Boolean(item.reverse_layout);
+        const mirrorY = Boolean(item.mirror_y);
         const invert = Boolean(item.invert_colors);
 
-        if (rot === 0 && !mirror && !invert) {
+        if (rot === 0 && !mirror && !mirrorY && !invert) {
             item.preview_b64 = item.base_preview_b64;
             return Promise.resolve();
         }
@@ -294,9 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const ctx = canvas.getContext('2d');
                 ctx.save();
                 ctx.translate(canvas.width / 2, canvas.height / 2);
-                if (mirror) {
-                    ctx.scale(-1, 1);
-                }
+                ctx.scale(mirror ? -1 : 1, mirrorY ? -1 : 1);
                 ctx.rotate((rot * Math.PI) / 180);
                 ctx.drawImage(img, -img.width / 2, -img.height / 2);
                 ctx.restore();
@@ -591,6 +591,64 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAutoMaxPage.addEventListener('click', calculateAutoMaxOnePage);
     }
 
+    function parsePairingInfo(filename) {
+        const noExt = String(filename || '').replace(/\.pdf$/i, '').trim();
+        let layerOrder = 1;
+        if (/^(?:REV_)?(?:TS|TOP|TM|F_CU|F\.Cu|FRONT)[_-]|[_-](?:TS|TOP|TM|F_CU|F\.Cu|FRONT)$/i.test(noExt)) {
+            layerOrder = 0;
+        } else if (/^(?:REV_)?(?:BOT|BOTTOM|BM|B_CU|B\.Cu|BACK)(?:_MASK)?[_-]|[_-](?:BOT|BOTTOM|BM|B_CU|B\.Cu|BACK)$/i.test(noExt)) {
+            layerOrder = 2;
+        }
+        let stem = noExt
+            .replace(/^(?:REV_|TS_|TOP_|BOT_|BOTTOM_|TEST_|PROD_|READY_|BM_|TM_|MASK_|F_CU_|B_CU_)+/i, '')
+            .replace(/(?:_TS|_TOP|_BOT|_BOTTOM|_BM|_TM|_F_CU|_B_CU)+$/i, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '');
+        if (!stem) stem = noExt.toLowerCase();
+        return { stem, layerOrder };
+    }
+
+    if (btnAutoPairItems) {
+        btnAutoPairItems.addEventListener('click', () => {
+            if (loadedItems.length < 2) return;
+            const groups = new Map();
+            loadedItems.forEach((item, origIdx) => {
+                const { stem, layerOrder } = parsePairingInfo(item.filename);
+                if (!groups.has(stem)) groups.set(stem, []);
+                groups.get(stem).push({ item, layerOrder, origIdx });
+            });
+
+            const sorted = [];
+            groups.forEach(list => {
+                list.sort((a, b) => {
+                    if (a.layerOrder !== b.layerOrder) return a.layerOrder - b.layerOrder;
+                    if (a.item.page_num !== b.item.page_num) return a.item.page_num - b.item.page_num;
+                    return a.origIdx - b.origIdx;
+                });
+                list.forEach(entry => sorted.push(entry.item));
+            });
+
+            loadedItems = sorted;
+            syncOutputFilename(false);
+            renderItemsList();
+            renderSlotsList();
+            updateLiveA4Preview();
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Desain berhasil dipasangkan (TOP + BOT)',
+                    showConfirmButton: false,
+                    timer: 1400,
+                    background: '#0b0f19',
+                    color: '#f8fafc'
+                });
+            }
+        });
+    }
+
     if (btnClearAllItems) {
         btnClearAllItems.addEventListener('click', () => {
             if (loadedItems.length === 0) return;
@@ -750,6 +808,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             rotation: 0,
                             lockRatio: true,
                             reverse_layout: false,
+                            mirror_y: false,
                             invert_colors: false,
                             crop_box: null,
                             snap_to_content: true,
@@ -815,8 +874,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         loadedItems.forEach((item, index) => {
             const isOverflow = (item.width_mm > printableW + 0.1) || (item.height_mm > printableH + 0.1);
+            const hasMirror = Boolean(item.reverse_layout || item.mirror_y);
+            const mirrorTagText = (item.reverse_layout && item.mirror_y)
+                ? 'MIR X+Y'
+                : (item.reverse_layout ? 'MIRROR X' : (item.mirror_y ? 'MIRROR Y' : ''));
             const cardEl = document.createElement('div');
-            cardEl.className = `item-card ${item.reverse_layout ? 'item-card-mirrored' : ''}`;
+            cardEl.className = `item-card ${hasMirror ? 'item-card-mirrored' : ''}`;
             cardEl.dataset.index = index;
             cardEl.setAttribute('draggable', 'true');
             cardEl.innerHTML = `
@@ -832,7 +895,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <img src="${item.preview_b64}" class="item-thumb" alt="PCB">
                         ${item.invert_colors ? '<span class="thumb-invert-tag">INV</span>' : ''}
                         ${item.rotation ? `<span class="thumb-rotate-tag">${item.rotation}°</span>` : ''}
-                        ${item.reverse_layout ? '<span class="thumb-mirror-tag">MIRROR</span>' : ''}
+                        ${mirrorTagText ? `<span class="thumb-mirror-tag">${mirrorTagText}</span>` : ''}
                     </div>
                     <div class="item-header-meta">
                         <div class="item-title-row">
@@ -883,9 +946,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
 
                     <div class="item-toggles-row">
-                        <label class="checkbox-pill-toggle" for="chkReverse_${index}" title="Reverse Layout (Mirror X)">
+                        <label class="checkbox-pill-toggle" for="chkReverse_${index}" title="Mirror X (Cermin Horizontal Kiri ↔ Kanan)">
                             <input type="checkbox" id="chkReverse_${index}" class="chk-item-reverse" data-index="${index}" ${item.reverse_layout ? 'checked' : ''}>
                             <span>🔄 Mirror X</span>
+                        </label>
+                        <label class="checkbox-pill-toggle" for="chkMirrorY_${index}" title="Mirror Y (Flip Vertikal Atas ↔ Bawah)">
+                            <input type="checkbox" id="chkMirrorY_${index}" class="chk-item-mirror-y" data-index="${index}" ${item.mirror_y ? 'checked' : ''}>
+                            <span>⇅ Mirror Y</span>
                         </label>
                         <label class="checkbox-pill-toggle pill-invert" for="chkInvert_${index}" title="Mode Negatif / Invert Warna (UV Film)">
                             <input type="checkbox" id="chkInvert_${index}" class="chk-item-invert" data-index="${index}" ${item.invert_colors ? 'checked' : ''}>
@@ -1107,6 +1174,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const idx = parseInt(e.target.dataset.index, 10);
                 const item = loadedItems[idx];
                 item.reverse_layout = e.target.checked;
+                await refreshItemPreviewImage(item);
+                renderItemsList();
+                renderSlotsList();
+                updateLiveA4Preview();
+            });
+        });
+
+        // Mirror Y (Vertical Flip) Checkbox Listener
+        document.querySelectorAll('.chk-item-mirror-y').forEach(chk => {
+            chk.addEventListener('change', async (e) => {
+                const idx = parseInt(e.target.dataset.index, 10);
+                const item = loadedItems[idx];
+                item.mirror_y = e.target.checked;
                 await refreshItemPreviewImage(item);
                 renderItemsList();
                 renderSlotsList();
@@ -1556,10 +1636,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         const imgEl = document.createElement('img');
                         imgEl.src = item.preview_b64;
                         itemEl.appendChild(imgEl);
-                        if (item.reverse_layout) {
+                        if (item.reverse_layout || item.mirror_y) {
                             const mirrorBadge = document.createElement('span');
                             mirrorBadge.className = 'pcb-preview-mirror-badge';
-                            mirrorBadge.textContent = 'MIRROR';
+                            mirrorBadge.textContent = (item.reverse_layout && item.mirror_y)
+                                ? 'MIR X+Y'
+                                : (item.reverse_layout ? 'MIRROR X' : 'MIRROR Y');
                             itemEl.appendChild(mirrorBadge);
                         }
                         totalActivePrinted++;
@@ -1853,6 +1935,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 copies: item.copies,
                 rotation: item.rotation || 0,
                 reverse_layout: Boolean(item.reverse_layout),
+                mirror_y: Boolean(item.mirror_y),
                 invert_colors: Boolean(item.invert_colors),
                 crop_box: item.crop_box || null,
                 snap_to_content: item.snap_to_content !== false,

@@ -245,6 +245,7 @@ def generate_endpoint():
             crop_box = item.get('crop_box', None)
             snap_to_content = bool(item.get('snap_to_content', True))
             reverse_layout = bool(item.get('reverse_layout', False) or item.get('is_mirrored', False))
+            mirror_y = bool(item.get('mirror_y', False))
             invert_colors = bool(item.get('invert_colors', False))
             rotation = int(item.get('rotation', 0))
 
@@ -259,6 +260,7 @@ def generate_endpoint():
                 crop_box=crop_box,
                 snap_to_content=snap_to_content,
                 reverse_layout=reverse_layout,
+                mirror_y=mirror_y,
                 invert_colors=invert_colors,
                 trace_bold_px=trace_bold_px,
                 rotation=rotation,

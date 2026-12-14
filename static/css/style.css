@@ -599,16 +599,37 @@ body {
     border-radius: 8px;
 }
 
+.btn-auto-pair {
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    color: #22d3ee;
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+.btn-auto-pair:hover {
+    background: rgba(6, 182, 212, 0.24);
+    border-color: #06b6d4;
+    color: #ffffff;
+}
+
 .btn-clear-all {
     background: rgba(244, 63, 94, 0.12);
     border: 1px solid rgba(244, 63, 94, 0.35);
     color: #fb7185;
-    padding: 6px 10px;
+    padding: 6px 9px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.2s;
 }
 
@@ -763,21 +784,21 @@ body {
 
 .item-toggles-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
 }
 
 .checkbox-pill-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    font-size: 10.5px;
+    gap: 4px;
+    font-size: 10px;
     font-weight: 600;
     color: #94a3b8;
     cursor: pointer;
     white-space: nowrap;
-    padding: 4px 8px;
+    padding: 4px 5px;
     border-radius: 6px;
     border: 1px solid rgba(51, 65, 85, 0.65);
     background: rgba(15, 23, 42, 0.65);

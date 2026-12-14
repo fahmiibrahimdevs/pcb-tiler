@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB Layout Tiler & Auto-Panelizer - Penata Layout PCB A4</title>
+    <title>PCB Layout Tiler & Auto-Panelizer Studio</title>
     <meta name="description" content="Aplikasi Otomatisasi Penata Layout PCB Multiple Desain Siap Cetak (A4 1:1 Scale & DOCX/PDF Export)">
     <!-- Google Fonts: Inter, Plus Jakarta Sans, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,81 +16,95 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <!-- Navigation Header -->
+    <!-- Compact Studio TopBar (ala Thumbnail Maker Studio) -->
     <header class="app-header">
         <div class="header-container">
             <div class="header-brand">
-                <div class="brand-icon-wrapper">
-                    <div class="brand-icon">
-                        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="PCB Icon" class="brand-pcb-img">
-                    </div>
+                <div class="brand-icon">
+                    <img src="{{ url_for('static', filename='favicon.svg') }}" alt="PCB Icon" class="brand-pcb-img">
                 </div>
                 <div class="brand-text">
                     <div class="brand-title-row">
-                        <h1>PCB <span class="text-cyan">LAYOUT TILER</span></h1>
-                        <span class="badge badge-accent">Auto-Panelizer</span>
+                        <h1>PCB <span class="text-cyan">Layout Tiler</span></h1>
+                        <span class="badge badge-accent">Studio</span>
                     </div>
-                    <p class="brand-subtitle">Otomatisasi Penataan Multiple Desain PCB ke Lembar A4 (Skala 1:1 Presisi Tinggi)</p>
+                    <p class="brand-subtitle">Auto-Panelizer &amp; Penata Layout PCB A4 (Skala 1:1)</p>
+                </div>
+            </div>
+
+            <!-- Center Studio Zoom & Stats Strip -->
+            <div class="topbar-center-controls">
+                <div class="zoom-controls">
+                    <span class="zoom-label">🔍</span>
+                    <input type="range" id="zoomPaperSlider" min="50" max="220" step="5" value="100" class="form-range zoom-range">
+                    <span id="zoomPaperVal" class="val-badge">100%</span>
+                    <button id="btnFitZoom" class="btn-reset-zoom" type="button" title="Sesuaikan ukuran layar">⤢ Fit</button>
+                    <button id="btnResetZoom" class="btn-reset-zoom" type="button" title="Reset Zoom ke 100%">↺ 100%</button>
+                </div>
+                <div class="topbar-divider"></div>
+                <div class="page-stats">
+                    <span id="statPages" class="stat-tag tag-indigo">0 Halaman</span>
+                    <span id="statCapacity" class="stat-tag stat-capacity">0 PCB</span>
+                    <span id="statEfficiency" class="stat-tag tag-emerald">Area: 0%</span>
+                    <span id="statOverflow" class="stat-tag tag-rose hidden">⚠️ Melebihi A4!</span>
+                    <span id="statPattern" class="stat-tag tag-blue">Pola: Pasangan</span>
                 </div>
             </div>
 
             <div class="header-badges">
                 <div class="badge badge-emerald">
                     <span class="status-dot animate-pulse"></span>
-                    <span>600 DPI Ultra-Sharp</span>
+                    <span>600 DPI</span>
                 </div>
                 <div class="badge badge-cyan">
-                    <span>A4 Precision 1:1</span>
-                </div>
-                <div class="badge badge-indigo">
-                    <span>WSL2 Gateway</span>
+                    <span>A4 1:1</span>
                 </div>
             </div>
         </div>
     </header>
 
-    <div class="main-container">
-        <!-- Sidebar Controls -->
-        <aside class="sidebar-panel">
-            <!-- 1. Upload Dropzone -->
-            <div class="card glass-card">
-                <div class="card-header">
-                    <div class="card-header-title">
-                        <span class="step-num">1</span>
-                        <h2>Unggah File PDF PCB</h2>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="dropzone" class="upload-dropzone">
-                        <input type="file" id="pdfFileInput" accept="application/pdf" multiple class="file-input">
-                        <div class="dropzone-icon-box">
-                            <span class="dropzone-icon">📄</span>
-                        </div>
-                        <div class="dropzone-text">
-                            <strong>Pilih atau Tarik File PDF Ke Sini</strong>
-                            <span>Mendukung upload multiple file sekaligus (TOP & BOT PCB)</span>
-                        </div>
-                    </div>
-                </div>
+    <!-- 3-Column Studio Workbench -->
+    <div class="studio-workspace">
+        <!-- LEFT SIDEBAR: Upload & Design Items -->
+        <aside class="studio-sidebar studio-sidebar-left">
+            <div class="sidebar-section-header">
+                <span class="step-num">1</span>
+                <h2>Unggah &amp; Daftar Desain PCB</h2>
             </div>
 
-            <!-- 2. Loaded Items Configuration List with Mode Switcher -->
-            <div id="itemsCard" class="card glass-card hidden">
-                <div class="card-header flex-between">
-                    <div class="card-header-title">
-                        <span class="step-num">2</span>
-                        <h2>Konfigurasi Desain</h2>
+            <div class="sidebar-scroll-body">
+                <!-- 1. Compact Upload Dropzone -->
+                <div id="dropzone" class="upload-dropzone upload-dropzone-compact">
+                    <input type="file" id="pdfFileInput" accept="application/pdf" multiple class="file-input">
+                    <div class="dropzone-icon-box">
+                        <span class="dropzone-icon">📄</span>
                     </div>
-                    <div class="tab-mode-switcher">
-                        <button id="btnTabFinal" class="tab-mode-btn active">🚀 Mode FINAL</button>
-                        <button id="btnTabTest" class="tab-mode-btn">🔬 Mode TEST</button>
+                    <div class="dropzone-text">
+                        <strong>Pilih atau Tarik File PDF Ke Sini</strong>
+                        <span>Multi-file PDF (TS, TOP &amp; BOT PCB)</span>
                     </div>
                 </div>
-                <div class="card-body">
+
+                <!-- 2. Loaded Items Configuration with Mode Switcher -->
+                <div id="itemsCard" class="sidebar-block hidden">
+                    <div class="block-header flex-between">
+                        <div class="card-header-title">
+                            <span class="step-num">2</span>
+                            <h2>Konfigurasi Desain</h2>
+                        </div>
+                        <div class="tab-mode-switcher">
+                            <button id="btnTabFinal" class="tab-mode-btn active" type="button">🚀 FINAL</button>
+                            <button id="btnTabTest" class="tab-mode-btn" type="button">🔬 TEST</button>
+                        </div>
+                    </div>
+
                     <!-- Mode FINAL View -->
                     <div id="modeFinalView">
-                        <div class="items-reorder-hint">
-                            <span>💡 Tarik & lepas kartu (drag & drop) untuk mengatur urutan desain</span>
+                        <div class="items-toolbar">
+                            <div class="items-reorder-hint">
+                                <span>💡 Drag &amp; drop atau ▲/▼</span>
+                            </div>
+                            <button id="btnClearAllItems" class="btn-clear-all" type="button" title="Hapus semua desain">🗑️ Hapus Semua</button>
                         </div>
                         <div id="itemsContainer" class="items-list">
                             <!-- Dynamically populated PCB cards -->
@@ -104,13 +118,13 @@
                                 <span class="test-banner-badge">Uji Fisik</span>
                                 <strong>Fixed Position Slot Picker</strong>
                             </div>
-                            <p>Pilih slot posisi yang ingin dicetak. Slot yang dinonaktifkan tetap menjadi ruang kosong (fixed space) agar tidak menimpa hasil print sebelumnya saat kertas di-feed ulang ke printer.</p>
+                            <p>Pilih slot yang ingin dicetak, atau <strong>klik langsung kotak PCB di preview A4</strong>. Slot nonaktif tetap menjadi ruang kosong.</p>
                         </div>
 
                         <div class="slot-quick-actions">
-                            <button id="btnSelectSlot1" class="btn-slot-action">1️⃣ Hanya Slot 1</button>
-                            <button id="btnSelectAllSlots" class="btn-slot-action">✅ Pilih Semua</button>
-                            <button id="btnClearAllSlots" class="btn-slot-action">❌ Kosongkan</button>
+                            <button id="btnSelectSlot1" class="btn-slot-action" type="button">1️⃣ Slot 1</button>
+                            <button id="btnSelectAllSlots" class="btn-slot-action" type="button">✅ Semua</button>
+                            <button id="btnClearAllSlots" class="btn-slot-action" type="button">❌ Kosongkan</button>
                         </div>
 
                         <div id="slotsContainer" class="slots-list">
@@ -119,147 +133,295 @@
                     </div>
                 </div>
             </div>
+        </aside>
 
-            <!-- 3. Page Layout Settings -->
-            <div id="settingsCard" class="card glass-card hidden">
-                <div class="card-header">
-                    <div class="card-header-title">
-                        <span class="step-num">3</span>
-                        <h2>Pengaturan Pattern Layout & Spasi</h2>
+        <!-- CENTER STAGE: Live A4 Paper Canvas -->
+        <main class="studio-stage">
+            <div class="canvas-body" id="canvasBody">
+                <!-- Empty State -->
+                <div id="previewEmpty" class="preview-empty">
+                    <div class="empty-icon-box">
+                        <span class="empty-icon">🖨️</span>
+                    </div>
+                    <h3>Belum Ada File PDF Dimuat</h3>
+                    <p>Unggah file PDF desain PCB di panel sebelah kiri untuk melihat pratinjau lembar A4 skala 1:1 secara real-time, lalu atur pattern &amp; spasi di panel sebelah kanan.</p>
+                </div>
+
+                <!-- Multi-page Live A4 Sheets Container -->
+                <div id="a4PagesWrapper" class="a4-pages-wrapper hidden">
+                    <!-- Dynamically rendered .a4-page-block sheets -->
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR: Pengaturan Pattern Layout, Spasi & Export -->
+        <aside id="settingsCard" class="studio-sidebar studio-sidebar-right">
+            <div class="sidebar-section-header flex-between">
+                <div class="card-header-title">
+                    <span class="step-num">3</span>
+                    <h2>Pengaturan Pattern &amp; Spasi</h2>
+                </div>
+                <button id="btnResetSettings" class="btn-mini-link" type="button" title="Reset semua pengaturan panel kanan ke default (file PDF tetap ada)">↺ Reset</button>
+            </div>
+
+            <div class="sidebar-scroll-body">
+                <!-- Quick Workflow Presets (Manual, Not Auto-Saved) -->
+                <div class="form-group">
+                    <label>Preset Cepat (Klik Sekali):</label>
+                    <div class="preset-pills">
+                        <button type="button" class="preset-pill" data-preset="toner" title="Standar cetak Toner Transfer (Normal, 220, Cut 5mm)">🖨️ Toner</button>
+                        <button type="button" class="preset-pill" data-preset="uv_film" title="Film Negatif UV (Invert ON, Titik Registrasi ⊕ ON)">🎞️ UV Film</button>
+                        <button type="button" class="preset-pill" data-preset="etching" title="Jalur tipis aman etching (+0.04mm, Threshold 235, ⊕ ON)">🧪 Etching</button>
                     </div>
                 </div>
-                <div class="card-body">
-                    <!-- Layout Pattern Mode -->
-                    <div class="form-group">
-                        <label for="layoutMode">Pola Susunan Layout (Pattern):</label>
-                        <select id="layoutMode" class="form-control select-dark">
-                            <option value="pair_top_bot" selected>↔ Pasangan: TOP [7 Spasi] BOT [TAB] TOP [7 Spasi] BOT</option>
-                            <option value="grid">≡ Sequential Grid (Berurutan)</option>
-                        </select>
-                    </div>
-
-                    <!-- Row Spacing Slider (Default 14mm) -->
-                    <div class="form-group">
-                        <div class="flex-between slider-label-row">
-                            <label for="rowGapMm">Jarak Antar Baris (Vertikal Row Gap):</label>
-                            <span id="rowGapVal" class="val-badge">14 mm</span>
-                        </div>
-                        <input type="range" id="rowGapMm" min="0" max="40" step="0.5" value="14" class="form-range">
-                    </div>
-
-                    <!-- In-Pair Gap Slider -->
-                    <div class="form-group">
-                        <div class="flex-between slider-label-row">
-                            <label for="gapSpaces">Dalam Pasangan (Spasi TOP-BOT):</label>
-                            <span id="gapSpacesVal" class="val-badge">7 Spasi</span>
-                        </div>
-                        <input type="range" id="gapSpaces" min="1" max="30" step="1" value="7" class="form-range">
-                    </div>
-
-                    <!-- Margin A4 Slider -->
-                    <div class="form-group">
-                        <div class="flex-between slider-label-row">
-                            <label for="marginMm">Margin Kertas A4:</label>
-                            <span id="marginMmVal" class="val-badge">12.7 mm</span>
-                        </div>
-                        <input type="range" id="marginMm" min="0" max="30" step="0.5" value="12.7" class="form-range">
-                    </div>
-
-                    <!-- Alignment & Line Toggles -->
-                    <div class="form-group toggles-group">
-                        <label class="checkbox-label" for="autoCenter">
-                            <input type="checkbox" id="autoCenter" checked>
-                            <span class="chk-custom"></span>
-                            <span>🎯 Otomatis Rata Tengah (Horizontal Center)</span>
+                <!-- Paper Orientation (Fixed A4) -->
+                <div class="form-group">
+                    <label>Orientasi Kertas A4 (Fixed A4):</label>
+                    <div class="orientation-selector">
+                        <label class="orientation-card active">
+                            <input type="radio" name="paperOrientation" value="portrait" checked>
+                            <span class="ori-icon ori-portrait"></span>
+                            <span class="ori-text">
+                                <strong>Portrait</strong>
+                                <small>210 × 297 mm</small>
+                            </span>
                         </label>
-                        <label class="checkbox-label" for="showCutLines">
-                            <input type="checkbox" id="showCutLines" checked>
-                            <span class="chk-custom"></span>
-                            <span>✂️ Tampilkan Garis Pemotong Putus-Putus (Cut Guidelines)</span>
+                        <label class="orientation-card">
+                            <input type="radio" name="paperOrientation" value="landscape">
+                            <span class="ori-icon ori-landscape"></span>
+                            <span class="ori-text">
+                                <strong>Landscape</strong>
+                                <small>297 × 210 mm</small>
+                            </span>
                         </label>
                     </div>
+                </div>
 
-                    <!-- Auto-Max 1 Page Button -->
-                    <button id="btnAutoMaxPage" class="btn btn-auto-max btn-block">
-                        <span class="btn-icon">⚡</span>
-                        <span>Auto-Max (Isi Maksimal 1 Halaman A4)</span>
+                <!-- Layout Pattern Mode -->
+                <div class="form-group">
+                    <label for="layoutMode">Pola Susunan Layout:</label>
+                    <select id="layoutMode" class="form-control select-dark">
+                        <option value="pair_top_bot" selected>↔ Pasangan (TOP + BOT)</option>
+                        <option value="grid">≡ Sequential Grid (Berurutan)</option>
+                    </select>
+                </div>
+
+                <!-- Row Spacing Slider (Default 12mm) -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="rowGapMm">Jarak Antar Baris (Vertikal):</label>
+                        <span id="rowGapVal" class="val-badge">12 mm</span>
+                    </div>
+                    <input type="range" id="rowGapMm" min="0" max="40" step="0.5" value="12" class="form-range">
+                </div>
+
+                <!-- In-Pair Gap Slider -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="gapSpaces">Spasi Dalam Pasangan:</label>
+                        <span id="gapSpacesVal" class="val-badge">7 Spasi · 5.0 mm</span>
+                    </div>
+                    <input type="range" id="gapSpaces" min="1" max="30" step="1" value="7" class="form-range">
+                </div>
+
+                <!-- Between-Pair / Unit Gap Slider -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="tabGapMm">Jarak Antar Pasangan (TAB):</label>
+                        <span id="tabGapVal" class="val-badge">15 mm</span>
+                    </div>
+                    <input type="range" id="tabGapMm" min="0" max="40" step="0.5" value="15" class="form-range">
+                </div>
+
+                <!-- Margin A4 Slider -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="marginMm">Margin Kertas A4:</label>
+                        <span id="marginMmVal" class="val-badge">12.7 mm</span>
+                    </div>
+                    <input type="range" id="marginMm" min="0" max="30" step="0.1" value="12.7" class="form-range">
+                </div>
+
+                <!-- Binarization Threshold Slider -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="thresholdSlider">Threshold Binarization:</label>
+                        <span id="thresholdVal" class="val-badge">220</span>
+                    </div>
+                    <input type="range" id="thresholdSlider" min="100" max="250" step="5" value="220" class="form-range">
+                    <span class="field-hint">Default 220 · Naik: jalur tipis/warna · Turun: buang grid tipis.</span>
+                </div>
+
+                <!-- Trace Boldness / Over-Etching Compensation -->
+                <div class="form-group">
+                    <label>Kompensasi Tebal Jalur (600 DPI):</label>
+                    <div class="boldness-pills">
+                        <label class="boldness-pill active">
+                            <input type="radio" name="traceBoldPx" value="0" checked>
+                            <span>Normal</span>
+                        </label>
+                        <label class="boldness-pill">
+                            <input type="radio" name="traceBoldPx" value="1">
+                            <span>+0.04 mm</span>
+                        </label>
+                        <label class="boldness-pill">
+                            <input type="radio" name="traceBoldPx" value="2">
+                            <span>+0.08 mm</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Alignment, Line & Calibration Toggles -->
+                <div class="form-group toggles-group">
+                    <label class="checkbox-label" for="autoCenter">
+                        <input type="checkbox" id="autoCenter" checked>
+                        <span>🎯 Otomatis Rata Tengah (Horizontal Center)</span>
+                    </label>
+                    <label class="checkbox-label" for="verticalCenter">
+                        <input type="checkbox" id="verticalCenter" checked>
+                        <span>↕️ Otomatis Tengah Vertikal (Middle Center)</span>
+                    </label>
+                    <label class="checkbox-label" for="showCutLines">
+                        <input type="checkbox" id="showCutLines" checked>
+                        <span>✂️ Tampilkan Garis Pemotong (Cut Guidelines)</span>
+                    </label>
+                    <div id="cutOptionsBox" class="sub-options-box">
+                        <div class="flex-between slider-label-row">
+                            <label for="cutMarginMm">Jarak Garis dari Tepi PCB:</label>
+                            <span id="cutMarginVal" class="val-badge">6 mm</span>
+                        </div>
+                        <input type="range" id="cutMarginMm" min="1" max="10" step="0.5" value="6" class="form-range">
+                        <div class="cut-style-pills">
+                            <label class="cut-style-pill active">
+                                <input type="radio" name="cutLineStyle" value="full" checked>
+                                <span>Full Ujung Kertas</span>
+                            </label>
+                            <label class="cut-style-pill">
+                                <input type="radio" name="cutLineStyle" value="corners">
+                                <span>Corner Marks (Sudut)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <label class="checkbox-label" for="showAlignmentMarks">
+                        <input type="checkbox" id="showAlignmentMarks">
+                        <span>⊕ Titik Registrasi 4 Sudut (Double-Layer)</span>
+                    </label>
+                    <label class="checkbox-label" for="showCalibration">
+                        <input type="checkbox" id="showCalibration" checked>
+                        <span>📏 Cetak Penggaris Kalibrasi 1:1 (50 × 50 mm)</span>
+                    </label>
+                    <label class="checkbox-label" for="showNameLabel">
+                        <input type="checkbox" id="showNameLabel" checked>
+                        <span>🏷️ Tampilkan Nama PCB di Atas Gambar</span>
+                    </label>
+                    <label class="checkbox-label" for="showSizeLabel">
+                        <input type="checkbox" id="showSizeLabel" checked>
+                        <span>📐 Tampilkan Teks Ukuran di Bawah PCB</span>
+                    </label>
+                </div>
+
+                <!-- Auto-Max 1 Page Button -->
+                <button id="btnAutoMaxPage" class="btn btn-auto-max btn-block" type="button" disabled>
+                    <span class="btn-icon">⚡</span>
+                    <span>Auto-Max (Isi Maksimal 1 Halaman A4)</span>
+                </button>
+
+                <!-- Output Filename Input -->
+                <div class="form-group">
+                    <div class="flex-between slider-label-row">
+                        <label for="outputFilename">Nama File Export (Otomatis PROD_):</label>
+                        <button id="btnResetFilename" class="btn-mini-link" type="button" title="Generate ulang nama PROD_ dari file yang dimuat">↺ Auto</button>
+                    </div>
+                    <div class="filename-input-group">
+                        <input type="text" id="outputFilename" class="form-input-dark" placeholder="PROD_PCB_Layout" spellcheck="false">
+                        <span id="outputExtBadge" class="filename-ext-badge">.pdf</span>
+                    </div>
+                </div>
+
+                <!-- Export Format Selection -->
+                <div class="form-group">
+                    <label>Format Export Dokumen:</label>
+                    <div class="format-selector">
+                        <label class="format-card active">
+                            <input type="radio" name="exportFormat" value="pdf" checked>
+                            <div class="format-card-header">
+                                <span class="format-radio-circle"></span>
+                                <span class="format-title">PDF (600 DPI)</span>
+                            </div>
+                            <span class="format-desc">1:1 murni, 0% blur</span>
+                        </label>
+                        <label class="format-card">
+                            <input type="radio" name="exportFormat" value="docx">
+                            <div class="format-card-header">
+                                <span class="format-radio-circle"></span>
+                                <span class="format-title">Word (.docx)</span>
+                            </div>
+                            <span class="format-desc">Tabel presisi mm</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="export-actions-row">
+                    <button id="btnPreviewPdf" class="btn btn-preview-pdf" type="button" disabled title="Buka hasil PDF langsung di tab baru tanpa mengunduh">
+                        <span class="btn-icon">👁️</span>
+                        <span class="btn-label">Preview PDF</span>
                     </button>
-
-                    <!-- Export Format Selection -->
-                    <div class="form-group">
-                        <label>Format Export Dokumen:</label>
-                        <div class="format-selector">
-                            <label class="format-card active">
-                                <input type="radio" name="exportFormat" value="pdf" checked>
-                                <div class="format-card-header">
-                                    <span class="format-radio-circle"></span>
-                                    <span class="format-title">PDF Siap Cetak (600 DPI)</span>
-                                </div>
-                                <span class="format-desc">Tajam murni 1:1, binarized 0% blur</span>
-                            </label>
-                            <label class="format-card">
-                                <input type="radio" name="exportFormat" value="docx">
-                                <div class="format-card-header">
-                                    <span class="format-radio-circle"></span>
-                                    <span class="format-title">Word Document (.docx)</span>
-                                </div>
-                                <span class="format-desc">Format Word A4 Narrow, 7 spasi & TAB</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <button id="btnGenerate" class="btn btn-primary btn-block btn-generate">
+                    <button id="btnGenerate" class="btn btn-primary btn-generate" type="button" disabled>
                         <span class="btn-icon">⚡</span>
-                        <span>Generate & Download Layout Dokumen</span>
+                        <span class="btn-label">Download</span>
                     </button>
                 </div>
             </div>
         </aside>
+    </div>
 
-        <!-- Main Live Preview Area -->
-        <main class="preview-panel">
-            <div class="card glass-card full-height">
-                <div class="card-header flex-between preview-header">
-                    <div class="card-header-title">
-                        <h2>🖼️ Pratinjau Lembar Kertas A4 (Live Preview)</h2>
-                    </div>
-                    <div class="header-right-controls">
-                        <!-- Zoom Level Slider -->
-                        <div class="zoom-controls">
-                            <span class="zoom-label">🔍 Zoom:</span>
-                            <input type="range" id="zoomPaperSlider" min="70" max="220" step="5" value="120" class="form-range zoom-range">
-                            <span id="zoomPaperVal" class="val-badge">120%</span>
-                            <button id="btnResetZoom" class="btn-reset-zoom" title="Reset Zoom ke 100%">↺</button>
-                        </div>
-                        <div class="page-stats">
-                            <span id="statCapacity" class="stat-tag stat-capacity">Kapasitas: 0 PCB / Lembar</span>
-                            <span id="statPattern" class="stat-tag tag-blue">Pola: Pasangan (Top + Bot)</span>
-                        </div>
+    <!-- Interactive PDF Crop Modal -->
+    <div id="cropModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+        <div class="crop-modal-dialog">
+            <div class="crop-modal-header">
+                <div class="crop-modal-title-group">
+                    <span class="step-num">✂️</span>
+                    <div>
+                        <h3 id="cropModalTitle">Crop Area PCB (Halaman PDF Penuh)</h3>
+                        <p id="cropModalSubtitle" class="crop-modal-sub">Tarik kotak di sekitar gambar PCB untuk membuang border/header luar</p>
                     </div>
                 </div>
+                <button id="btnCloseCropModal" class="btn-modal-close" type="button" title="Tutup">✕</button>
+            </div>
 
-                <div class="card-body canvas-body">
-                    <!-- Empty State -->
-                    <div id="previewEmpty" class="preview-empty">
-                        <div class="empty-icon-box">
-                            <span class="empty-icon">🖨️</span>
-                        </div>
-                        <h3>Belum Ada File PDF Dimuat</h3>
-                        <p>Silakan unggah file PDF desain PCB di panel sebelah kiri untuk melihat visualisasi tata letak lembar A4 secara real-time.</p>
-                    </div>
+            <div class="crop-modal-toolbar">
+                <span class="crop-hint-text">💡 Tarik <strong>sudut / tepi kotak</strong> untuk mengepaskan area, seret tengah kotak untuk menggeser, atau seret di luar untuk buat kotak baru.</span>
+                <span id="cropSelDims" class="val-badge">Seluruh Halaman</span>
+            </div>
 
-                    <!-- Live A4 Sheet Canvas -->
-                    <div id="a4PaperSheet" class="a4-paper-sheet hidden">
-                        <div class="a4-margin-box" id="a4MarginBox">
-                            <div class="a4-grid-container" id="a4GridContainer">
-                                <!-- Rendered PCB thumbnails tiled inside A4 canvas -->
-                            </div>
-                        </div>
-                        <div class="a4-watermark">KERTAS A4 (210 x 297 mm) • SKALA 1:1 MURNI</div>
+            <div id="cropStage" class="crop-stage">
+                <div id="cropImageWrap" class="crop-image-wrap">
+                    <img id="cropFullImage" class="crop-full-image" alt="Full PDF Page" draggable="false">
+                    <div id="cropSelectionBox" class="crop-selection-box hidden">
+                        <span class="crop-handle ch-tl" data-handle="tl" title="Tarik sudut kiri atas"></span>
+                        <span class="crop-handle ch-tr" data-handle="tr" title="Tarik sudut kanan atas"></span>
+                        <span class="crop-handle ch-bl" data-handle="bl" title="Tarik sudut kiri bawah"></span>
+                        <span class="crop-handle ch-br" data-handle="br" title="Tarik sudut kanan bawah"></span>
+                        <span class="crop-handle ch-t" data-handle="t" title="Tarik tepi atas"></span>
+                        <span class="crop-handle ch-b" data-handle="b" title="Tarik tepi bawah"></span>
+                        <span class="crop-handle ch-l" data-handle="l" title="Tarik tepi kiri"></span>
+                        <span class="crop-handle ch-r" data-handle="r" title="Tarik tepi kanan"></span>
                     </div>
                 </div>
             </div>
-        </main>
+
+            <div class="crop-modal-footer">
+                <label class="checkbox-label" for="cropSnapCheck">
+                    <input type="checkbox" id="cropSnapCheck" checked>
+                    <span>🎯 Auto-Snap ke Konten PCB (600 DPI)</span>
+                </label>
+                <div class="crop-modal-actions">
+                    <button id="btnCropReset" class="btn btn-crop-secondary" type="button">↺ Reset Crop</button>
+                    <button id="btnCropCancel" class="btn btn-crop-secondary" type="button">Batal</button>
+                    <button id="btnCropApply" class="btn btn-primary btn-crop-apply" type="button">✅ Terapkan Crop</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- SweetAlert2 JS CDN -->
